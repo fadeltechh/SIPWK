@@ -22,6 +22,79 @@ export interface OperatorSession {
   role: string;
 }
 
+export interface Product {
+  id: string;
+  code: string;
+  name: string;
+  price: number;
+  unit: string;
+}
+
+export interface Stock {
+  id: string;
+  productId: string;
+  quantity: number;
+  minimum: number;
+}
+
+export interface Customer {
+  id: string;
+  code: string;
+  name: string;
+  phone: string;
+  address: string;
+}
+
+export interface SaleItem {
+  productId: string;
+  name: string;
+  quantity: number;
+  price: number;
+  subtotal: number;
+}
+
+export interface Sale {
+  id: string;
+  invoice: string;
+  soldAt: string;
+  customerId: string | null;
+  customerName: string;
+  total: number;
+  paid: number;
+  change: number;
+  items: SaleItem[];
+}
+
+export interface CartItem {
+  id: string;
+  code: string;
+  name: string;
+  price: number;
+  unit: string;
+  quantity: number;
+  stock: number;
+}
+
+export interface ReceiptData {
+  invoice: string;
+  date: string;
+  total: number;
+  paid: number;
+  change: number;
+  items: Array<{
+    name: string;
+    quantity: number;
+    subtotal: number;
+  }>;
+}
+
+export interface SipwkStore {
+  products: Product[];
+  stocks: Stock[];
+  customers: Customer[];
+  sales: Sale[];
+}
+
 export interface RecentSaleItem {
   id: string;
   invoice: string;
