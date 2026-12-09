@@ -780,6 +780,34 @@ p {
   padding-top: 14px;
 }
 
+/* Laporan */
+.filters {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1.2fr 1fr;
+  gap: 12px;
+  padding: 16px;
+  background: var(--paper);
+  border-radius: 12px;
+  margin-bottom: 20px;
+}
+
+.filters > div {
+  display: grid;
+  gap: 6px;
+  align-content: center;
+}
+
+.filters span {
+  font-size: 11px;
+  color: var(--muted);
+  font-weight: 700;
+}
+
+.filters b {
+  font-size: 16px;
+  color: var(--ink);
+}
+
 @media (max-width: 1000px) {
   .metrics {
     grid-template-columns: 1fr 1fr;
@@ -872,6 +900,10 @@ p {
 
   .toolbar input {
     width: 100%;
+  }
+
+  .filters {
+    grid-template-columns: 1fr 1fr;
   }
 
   .login-card {

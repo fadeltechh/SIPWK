@@ -5,6 +5,11 @@ import {
   BarangView,
   type ProductFormPayload,
 } from "@/components/sipwk/BarangView";
+import { LaporanView } from "@/components/sipwk/LaporanView";
+import {
+  PelangganView,
+  type CustomerFormPayload,
+} from "@/components/sipwk/PelangganView";
 import {
   StokView,
   type StockFormPayload,
@@ -22,6 +27,7 @@ import {
 } from "@/lib/sipwk-mock";
 import type {
   CartItem,
+  Customer,
   OperatorSession,
   Product,
   ReceiptData,
@@ -36,6 +42,8 @@ const AVAILABLE_TABS: ReadonlySet<SidebarTab> = new Set([
   "Barang",
   "Stok",
   "Transaksi",
+  "Pelanggan",
+  "Laporan",
 ]);
 
 interface DashboardViewProps {
@@ -229,6 +237,76 @@ export function DashboardView({
 
     setNotice("Stok berhasil diperbarui.");
     return true;
+  };
+
+  const handleSaveCustomer = (payload: CustomerFormPayload): boolean => {
+    setError("");
+    setNotice("");
+    setInfoNotice("");
+
+    const code = payload.code.trim();
+    const name = payload.name.trim();
+    const phone = payload.phone.trim();
+    const address = payload.address.trim();
+
+    if (!code || !name) {
+      setError("ID dan nama pelanggan wajib diisi.");
+      return false;
+    }
+
+    const duplicate = store.customers.some(
+      (item) =>
+        item.code.toLowerCase() === code.toLowerCase() &&
+        item.id !== payload.id,
+    );
+    if (duplicate) {
+      setError("ID Pelanggan sudah digunakan.");
+      return false;
+    }
+
+    if (payload.id) {
+      setStore((previous) => ({
+        ...previous,
+        customers: previous.customers.map((item) =>
+          item.id === payload.id
+            ? { ...item, code, name, phone, address }
+            : item,
+        ),
+        sales: previous.sales.map((sale) =>
+          sale.customerId === payload.id
+            ? { ...sale, customerName: name }
+            : sale,
+        ),
+      }));
+      setNotice("Pelanggan berhasil diperbarui.");
+      return true;
+    }
+
+    const newCustomerId = `cst-${Date.now()}-${Math.floor(Math.random() * 1000)}`;
+    setStore((previous) => ({
+      ...previous,
+      customers: [
+        ...previous.customers,
+        { id: newCustomerId, code, name, phone, address },
+      ],
+    }));
+    setNotice("Pelanggan berhasil ditambahkan.");
+    return true;
+  };
+
+  const handleDeleteCustomer = (customer: Customer) => {
+    setError("");
+    setNotice("");
+    setInfoNotice("");
+
+    setStore((previous) => ({
+      ...previous,
+      customers: previous.customers.filter((item) => item.id !== customer.id),
+      sales: previous.sales.map((sale) =>
+        sale.customerId === customer.id ? { ...sale, customerId: null } : sale,
+      ),
+    }));
+    setNotice("Pelanggan berhasil dihapus.");
   };
 
   const handleCheckout = (payload: CheckoutPayload): ReceiptData | null => {
@@ -571,6 +649,16 @@ export function DashboardView({
             onCheckout={handleCheckout}
           />
         )}
+
+        {activeTab === "Pelanggan" && (
+          <PelangganView
+            customers={store.customers}
+            onSaveCustomer={handleSaveCustomer}
+            onDeleteCustomer={handleDeleteCustomer}
+          />
+        )}
+
+        {activeTab === "Laporan" && <LaporanView sales={store.sales} />}
       </main>
     </div>
   );
